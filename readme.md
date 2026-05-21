@@ -16,6 +16,15 @@ docker compose up -d
 
 Connect via `chrome://inspect` or the DevTools endpoint at `http://<host>:9222/json/version`.
 
+Optional environment overrides:
+
+```bash
+export SOCKS5_PROXY='socks5://YOUR_PROXY_HOST:2334'
+export PROXY_BYPASS_HOST='YOUR_PROXY_HOST'
+export TZ='UTC'
+docker compose up -d
+```
+
 ## Playwright Demo
 Install Playwright:
 

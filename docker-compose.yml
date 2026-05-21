@@ -4,15 +4,15 @@ services:
     security_opt:
       - seccomp:unconfined
     environment:
-      PUID: "1000"
-      PGID: "1000"
-      TZ: "Asia/Singapore"
+      PUID: "${PUID:-1000}"
+      PGID: "${PGID:-1000}"
+      TZ: "${TZ:-UTC}"
       CHROME_CLI: >-
         --remote-debugging-address=127.0.0.1
         --remote-debugging-port=19223
-        --proxy-server=socks5://10.88.1.111:2334
+        --proxy-server=${SOCKS5_PROXY:-socks5://YOUR_PROXY_HOST:2334}
         --proxy-bypass-list=<-loopback>
-        --host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 10.88.1.111
+        --host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE ${PROXY_BYPASS_HOST:-YOUR_PROXY_HOST}
     volumes:
       - ./config:/config
       - ./downloads:/downloads
