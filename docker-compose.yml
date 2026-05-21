@@ -1,0 +1,34 @@
+services:
+  chrome:
+    image: lscr.io/linuxserver/chromium:latest
+    security_opt:
+      - seccomp:unconfined
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: "Asia/Singapore"
+      CHROME_CLI: >-
+        --remote-debugging-address=127.0.0.1
+        --remote-debugging-port=19223
+        --proxy-server=socks5://10.88.1.111:2334
+        --proxy-bypass-list=<-loopback>
+        --host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 10.88.1.111
+    volumes:
+      - ./config:/config
+      - ./downloads:/downloads
+    ports:
+      - "3001:3001"
+      - "9222:9222"
+    shm_size: "2gb"
+    restart: unless-stopped
+
+  cdp-proxy:
+    image: alpine/socat
+    depends_on:
+      - chrome
+    network_mode: "service:chrome"
+    entrypoint: /bin/sh
+    command: >-
+      -lc
+      "exec socat TCP-LISTEN:9222,fork,reuseaddr,bind=0.0.0.0 TCP:127.0.0.1:19223"
+    restart: unless-stopped
