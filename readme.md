@@ -15,3 +15,41 @@ docker compose up -d
 ```
 
 Connect via `chrome://inspect` or the DevTools endpoint at `http://<host>:9222/json/version`.
+
+## Playwright Demo
+Install Playwright:
+
+```bash
+npm install playwright
+```
+
+Example script:
+
+```js
+const { chromium } = require('playwright');
+
+(async () => {
+  const browser = await chromium.connectOverCDP('http://YOUR_HOST_IP:9222');
+  const context = browser.contexts()[0] || await browser.newContext();
+  const page = await context.newPage();
+
+  await page.goto('https://www.google.com/', { waitUntil: 'load' });
+  console.log(await page.title());
+
+  await page.goto('https://www.google.com/search?q=today%27s+news&tbm=nws', {
+    waitUntil: 'load',
+  });
+  console.log(await page.title());
+  console.log((await page.locator('body').innerText()).slice(0, 1000));
+
+  await browser.close();
+})();
+```
+
+Run it:
+
+```bash
+node demo.js
+```
+
+Replace `YOUR_HOST_IP` with your server's LAN IP or DNS name.
