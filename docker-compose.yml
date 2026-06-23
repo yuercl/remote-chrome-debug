@@ -14,12 +14,37 @@ services:
         --proxy-bypass-list=<-loopback>
         --host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE ${PROXY_BYPASS_HOST:-YOUR_PROXY_HOST}
     volumes:
+      - /etc/localtime:/etc/localtime:ro
       - ./config:/config
       - ./downloads:/downloads
     ports:
       - "3001:3001"
       - "9222:9222"
     shm_size: "2gb"
+    restart: unless-stopped
+
+  time-sync:
+    image: alpine:3.20
+    profiles:
+      - time-sync
+    cap_add:
+      - SYS_TIME
+    network_mode: host
+    environment:
+      TZ: "${TZ:-UTC}"
+    entrypoint:
+      - /bin/sh
+      - -ec
+    command:
+      - >-
+        apk add --no-cache chrony >/dev/null;
+        mkdir -p /var/lib/chrony /var/log/chrony;
+        while true; do
+          chronyd -q -f /etc/chrony/chrony.conf || true;
+          sleep 3600;
+        done
+    volumes:
+      - ./chrony.conf:/etc/chrony/chrony.conf:ro
     restart: unless-stopped
 
   cdp-proxy:

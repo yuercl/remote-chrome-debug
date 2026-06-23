@@ -8,6 +8,7 @@ Dockerized Chromium with remote debugging enabled, SOCKS5 proxy support, and a C
 - SOCKS5 proxy integration
 - CDP proxy using `socat` for LAN access
 - LinuxServer.io Chromium base image
+- Optional NTP-based clock sync helper
 
 ## Usage
 ```bash
@@ -24,6 +25,21 @@ export PROXY_BYPASS_HOST='YOUR_PROXY_HOST'
 export TZ='UTC'
 docker compose up -d
 ```
+
+## Time Sync
+Docker containers normally share the host kernel clock, so if the machine clock drifts, Chromium will drift too.
+
+This stack includes an optional `time-sync` profile that runs `chrony` in a helper container and steps the clock from NTP every hour. It needs `CAP_SYS_TIME`, so enable it only if you explicitly want the stack to correct the machine clock:
+
+```bash
+docker compose --profile time-sync up -d
+```
+
+Notes:
+- This adjusts the host clock, not just the Chromium container.
+- If you only need timezone consistency, the Chromium service already binds `/etc/localtime` and still honors `TZ`.
+- For production hosts, prefer enabling OS-level NTP on the machine itself.
+- To change NTP sources, edit [`chrony.conf`](/data/chrome/chrony.conf).
 
 ## Playwright Demo
 Install Playwright:
